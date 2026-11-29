@@ -24,12 +24,14 @@ COUNTS = {}
 LOCK = threading.Lock()
 
 
+FILES = re.compile(r"<file name=[^>]*>.*?</file>", re.S)
+
+
 def text_of(content):
-    if isinstance(content, str):
-        return content
+    """Text einer Nachricht OHNE angehängte Dateien (--file): Szenarien gelten nur für das, was du schreibst."""
     if isinstance(content, list):
-        return "\n".join(p.get("text", "") for p in content if isinstance(p, dict))
-    return ""
+        content = "\n".join(p.get("text", "") for p in content if isinstance(p, dict))
+    return FILES.sub("", content) if isinstance(content, str) else ""
 
 
 def hash_vec(t, dim=64):

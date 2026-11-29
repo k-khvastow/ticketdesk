@@ -5,3 +5,5 @@ __pycache__/
 .pytest_cache/
 out/
 kurs/.laufzeit/
+.opencode-ci/
+.opencode/audit/

@@ -60,6 +60,8 @@ cmd_check() {
   if command -v node >/dev/null; then
     nv="$(node --version)"; [ "${nv#v}" \> "19" ] && [ "${nv:1:2}" -ge 20 ] 2>/dev/null && ok "Node $nv" || bad "Node $nv (20 oder neuer nötig)"
   else bad "Node.js (20 oder neuer)"; fi
+  command -v jq >/dev/null && ok "jq $(jq --version 2>/dev/null | tr -d 'jq-')" || bad "jq (macOS: brew install jq, Linux: Paketmanager), nötig ab Block 6"
+  if command -v timeout >/dev/null || command -v gtimeout >/dev/null; then ok "timeout"; else bad "timeout (macOS: brew install coreutils), nötig in Block 7"; fi
   if PY="$(find_python)"; then ok "Python $("$PY" --version | awk '{print $2}')"; else bad "Python 3.10 oder neuer"; fi
   if command -v "$OPENCODE" >/dev/null; then
     v="$("$OPENCODE" --version 2>/dev/null | tr -d 'v' | awk '{print $NF}')"
