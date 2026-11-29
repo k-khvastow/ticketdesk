@@ -17,6 +17,7 @@ for line in open(log):
     first = first if isinstance(first, str) else json.dumps(first)
     if first.startswith("You name conversations"):
         continue  # title agent, not the real turn
+    body['_auth'] = r.get('auth', '')
     reqs.append(body)
 if len(reqs) < n:
     sys.exit(f"erst {len(reqs)} Modell-Requests im Log")
@@ -34,7 +35,7 @@ def text(c):
 msgs = b["messages"]
 system = [m for m in msgs if m["role"] == "system"]
 tools = [t["function"]["name"] for t in b.get("tools", [])]
-print(f"== Request {len(reqs) - n + 1} von {len(reqs)} | Modell: {b.get('model')} | Nachrichten: {len(msgs)} | Tools: {len(tools)}")
+print(f"== Request {len(reqs) - n + 1} von {len(reqs)} | Modell: {b.get('model')} | Nachrichten: {len(msgs)} | Tools: {len(tools)} | Schlüssel-Header: {b.get('_auth') or '(keiner)'}")
 if mode in ("summary", "full"):
     for i, s in enumerate(system, 1):
         t = text(s["content"])

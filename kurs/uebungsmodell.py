@@ -75,7 +75,9 @@ class H(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))) or b"{}")
         with LOCK:
             with open(LOG, "a", encoding="utf-8") as f:
-                f.write(json.dumps({"path": self.path, "body": body}, ensure_ascii=False) + "\n")
+                auth = self.headers.get("authorization", "")
+                masked = (auth[:13] + "...") if len(auth) > 13 else auth  # "Bearer " + Anfang des Schlüssels
+                f.write(json.dumps({"path": self.path, "auth": masked, "body": body}, ensure_ascii=False) + "\n")
         if self.path.endswith("/embeddings"):
             inp = body.get("input")
             inp = [inp] if isinstance(inp, str) else inp
