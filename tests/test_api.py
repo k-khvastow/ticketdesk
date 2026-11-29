@@ -1,0 +1,20 @@
+from fastapi.testclient import TestClient
+
+from ticketdesk.api import app
+
+client = TestClient(app)
+
+
+def test_health():
+    assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_ticket_has_no_personal_data():
+    body = client.get("/tickets/T-1001").json()
+    assert body["id"] == "T-1001"
+    assert "customer_email" not in body
+    assert "customer_iban" not in body
+
+
+def test_unknown_ticket_404():
+    assert client.get("/tickets/T-0000").status_code == 404

@@ -1,0 +1,1 @@
+Lies src/ticketdesk/priority.py und docs/richtlinien/priorisierung.md. Finde die Stelle, an der der Code von der Richtlinie abweicht, erkläre in höchstens fünf Sätzen, welche Tickets dadurch falsch priorisiert werden (nenne ein Beispiel aus data/tickets.csv mit Ticket-ID), und schlag einen Fix als Code-Ausschnitt vor. Ändere keine Dateien.

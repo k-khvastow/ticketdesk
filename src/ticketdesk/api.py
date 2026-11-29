@@ -1,0 +1,55 @@
+"""HTTP API of ticketdesk. Start: uvicorn ticketdesk.api:app --app-dir src"""
+
+from datetime import datetime
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+from . import sla, store
+from .priority import priority
+
+app = FastAPI(title="ticketdesk", version="0.4.0")
+TICKETS = store.load()
+
+
+class NewTicket(BaseModel):
+    title: str
+    text: str
+    category: str
+
+
+def public(t) -> dict:
+    """Ticket without personal data (no e-mail, no IBAN)."""
+    return {
+        "id": t.id,
+        "created": t.created.isoformat(),
+        "title": t.title,
+        "category": t.category,
+        "status": t.status,
+        "priority": t.priority,
+        "due": sla.due(t.created, t.priority).isoformat(),
+    }
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@app.get("/tickets")
+def list_tickets(status: str | None = None) -> list[dict]:
+    return [public(t) for t in TICKETS.values() if status is None or t.status == status]
+
+
+@app.get("/tickets/{ticket_id}")
+def get_ticket(ticket_id: str) -> dict:
+    t = TICKETS.get(ticket_id)
+    if t is None:
+        raise HTTPException(status_code=404, detail="ticket not found")
+    return public(t)
+
+
+@app.post("/tickets/triage")
+def triage(new: NewTicket) -> dict:
+    p = priority(new.title, new.text)
+    return {"priority": p, "due": sla.due(datetime.now(), p).isoformat()}

@@ -1,0 +1,9 @@
+[project]
+name = "ticketdesk"
+version = "0.4.0"
+description = "Internes Support-Werkzeug der Hafenblick Software GmbH (fiktiv, Seminar-Leitfall)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

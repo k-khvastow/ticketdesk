@@ -1,0 +1,23 @@
+[kranbahn] Pipeline #4711  branch: feature/export-paging  commit: 3f9c2e1
+[kranbahn] stage: setup
++ python -m pip install -r requirements.txt
+Collecting fastapi>=0.110
+Collecting httpx>=0.27
+  Downloading httpx-1.0.0-py3-none-any.whl
+Successfully installed fastapi-0.121.3 httpx-1.0.0 pytest-8.4.2 uvicorn-0.38.1
+[kranbahn] stage: test
++ pytest -q
+..F.......
+=================================== FAILURES ===================================
+____________________________ test_ticket_has_no_personal_data ____________________________
+
+    def test_ticket_has_no_personal_data():
+>       body = client.get("/tickets/T-1001").json()
+E       AttributeError: 'Client' object has no attribute 'app'
+
+tests/test_api.py:12: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_api.py::test_ticket_has_no_personal_data - AttributeError: 'Client' object has no attribute 'app'
+1 failed, 9 passed in 1.84s
+[kranbahn] stage test FAILED (exit code 1)
+[kranbahn] notify: #ticketdesk-dev

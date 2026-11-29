@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Ausgangsstand (main). Geprüft gegen OpenCode 2.3.2 am 29.11.2026.
+  // Provider "uebung" = Übungsmodell aus kurs/ (lokal, kein echter Schlüssel, 0 EUR).
+  // Die Modell-ID entscheidet, welchen Systemprompt und welche Tools OpenCode schickt:
+  //   neutral = Standard, claude-sim = Prompt wie für Claude, gpt-6-sim = Prompt wie für GPT (Tool "patch")
+  "model": "uebung/neutral",
+  "providers": {
+    "uebung": {
+      "name": "Übungsmodell",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:47960/v1",
+        "apiKey": "uebung-kein-echter-schluessel"
+      },
+      "models": {
+        "neutral": { "name": "Übungsmodell neutral" },
+        "claude-sim": { "name": "Übungsmodell Claude-Sim" },
+        "gpt-6-sim": { "name": "Übungsmodell GPT-Sim" }
+      }
+    }
+  }
+}
