@@ -13,6 +13,7 @@ Aufruf: python3 uebungsmodell.py <port> <logdatei>
 """
 import hashlib
 import json
+import re
 import sys
 import threading
 import time
@@ -104,8 +105,9 @@ class H(BaseHTTPRequestHandler):
             note = ("\n\n(Dazu kam vom Harness: " + extra[0][:300] + ")") if extra else ""
             self.reply_text("Übungsmodell: Das Tool hat mir geliefert:\n" + text_of(tool_msgs[-1].get("content"))[:1500] + note)
             return
-        if "SCENARIO:429" in utext:
-            n = int(utext.split("SCENARIO:429", 1)[1].split()[0])
+        m429 = re.search(r"SCENARIO:429 (\d+)", utext)
+        if m429:
+            n = int(m429.group(1))
             with LOCK:
                 COUNTS["429"] = COUNTS.get("429", 0) + 1
                 k = COUNTS["429"]
@@ -134,10 +136,9 @@ class H(BaseHTTPRequestHandler):
                    "sources": ["[docs/runbooks/vpn.md#Token zurücksetzen]"], "contains_pii": False}
             self.reply_text("```json\n" + json.dumps(obj, ensure_ascii=False) + "\n```")
             return
-        if "SCENARIO:tool" in utext:
-            rest = utext.split("SCENARIO:tool", 1)[1].strip()
-            name, args = rest.split(" ", 1)
-            args = args.strip().splitlines()[0]
+        mtool = re.search(r"SCENARIO:tool (\w+) (\{.*)", utext)
+        if mtool:
+            name, args = mtool.group(1), mtool.group(2).strip()
             self.sse([
                 self.chunk({"role": "assistant", "content": None, "tool_calls": [
                     {"index": 0, "id": "call_1", "type": "function", "function": {"name": name, "arguments": args}}]}),
