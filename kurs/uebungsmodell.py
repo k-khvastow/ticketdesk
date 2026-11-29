@@ -5,7 +5,7 @@ Die letzte Nutzernachricht wählt das Szenario:
   SCENARIO:tool <name> <json-args>   -> genau ein Tool-Aufruf, danach zeigt es das Tool-Ergebnis als Text
   SCENARIO:429 <n>                   -> n-mal 429 (retry-after: 1), dann Text
   SCENARIO:500                       -> immer 500
-  enthält TICKET                     -> Triage-JSON (Block 7), mit BADJSON zuerst kaputtes JSON
+  enthält TICKET oder <ticket>       -> Triage-JSON (Block 7), mit BADJSON zuerst kaputtes JSON
   enthält CIREVIEW                   -> CI-Review-JSON mit einem Befund (Block 7)
   alles andere                       -> "Übungsmodell: Du hast geschrieben: ..."
 Jeder Request wird in die Logdatei geschrieben (für `kurs.sh show`). Auch /v1/embeddings (Hash-Vektoren, Notlösung Block 5).
@@ -104,20 +104,6 @@ class H(BaseHTTPRequestHandler):
             note = ("\n\n(Dazu kam vom Harness: " + extra[0][:300] + ")") if extra else ""
             self.reply_text("Übungsmodell: Das Tool hat mir geliefert:\n" + text_of(tool_msgs[-1].get("content"))[:1500] + note)
             return
-        if "CIREVIEW" in alltext:
-            obj = {"verdict": "fail", "findings": [{"file": "src/ticketdesk/priority.py", "line": 3, "severity": "high",
-                   "message": "P1-Regel prüft nur 'outage' im Titel, nicht 'Ausfall' im Text"}]}
-            self.reply_text(json.dumps(obj, ensure_ascii=False))
-            return
-        if "TICKET" in alltext and "title" not in first[:200].lower():
-            if "BADJSON" in alltext and len(users) == 1:
-                self.reply_text("Klar! Das Ticket sieht nach einem VPN-Problem aus, wahrscheinlich.")
-                return
-            obj = {"category": "NET-VPN", "priority": "P3", "summary": "VPN-Token abgelaufen, Nutzer kommt nicht ins VPN",
-                   "next_steps": ["Token im Self-Service-Portal neu erzeugen"],
-                   "sources": ["[docs/runbooks/vpn.md#Token zurücksetzen]"], "contains_pii": False}
-            self.reply_text("```json\n" + json.dumps(obj, ensure_ascii=False) + "\n```")
-            return
         if "SCENARIO:429" in utext:
             n = int(utext.split("SCENARIO:429", 1)[1].split()[0])
             with LOCK:
@@ -133,6 +119,20 @@ class H(BaseHTTPRequestHandler):
             return
         if "SCENARIO:500" in utext:
             self.error(500, {"error": {"message": "boom", "type": "server_error"}})
+            return
+        if "CIREVIEW" in alltext:
+            obj = {"verdict": "fail", "findings": [{"file": "src/ticketdesk/priority.py", "line": 3, "severity": "high",
+                   "message": "P1-Regel prüft nur 'outage' im Titel, nicht 'Ausfall' im Text"}]}
+            self.reply_text(json.dumps(obj, ensure_ascii=False))
+            return
+        if ("TICKET" in alltext or "<ticket>" in alltext.lower()) and "title" not in first[:200].lower():
+            if "BADJSON" in alltext and len(users) == 1:
+                self.reply_text("Klar! Das Ticket sieht nach einem VPN-Problem aus, wahrscheinlich.")
+                return
+            obj = {"category": "NET-VPN", "priority": "P3", "summary": "VPN-Token abgelaufen, Nutzer kommt nicht ins VPN",
+                   "next_steps": ["Token im Self-Service-Portal neu erzeugen"],
+                   "sources": ["[docs/runbooks/vpn.md#Token zurücksetzen]"], "contains_pii": False}
+            self.reply_text("```json\n" + json.dumps(obj, ensure_ascii=False) + "\n```")
             return
         if "SCENARIO:tool" in utext:
             rest = utext.split("SCENARIO:tool", 1)[1].strip()
