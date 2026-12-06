@@ -107,6 +107,28 @@ class H(BaseHTTPRequestHandler):
             note = ("\n\n(Dazu kam vom Harness: " + extra[0][:300] + ")") if extra else ""
             self.reply_text("Übungsmodell: Das Tool hat mir geliefert:\n" + text_of(tool_msgs[-1].get("content"))[:1500] + note)
             return
+        # Block 9: Störungen für scripts/orchestriere.sh (zustandslos bzw. selbst zurücksetzend, beliebig wiederholbar)
+        #   SCENARIO:stoerung 429     -> die ersten 2 Requests mit genau diesem Text: 429 + Retry-After 2, danach normal weiter
+        #   SCENARIO:stoerung haengt  -> nur bei "Versuch: 1": keine Antwort (Verbindung bleibt offen)
+        #   SCENARIO:stoerung still   -> nur bei "Versuch: 1": antwortet "fertig", ruft aber kein Tool (keine Outbox)
+        mst = re.search(r"SCENARIO:stoerung (haengt|still|429)", utext)
+        if mst and mst.group(1) == "429":
+            key = "st429:" + hashlib.md5(utext.encode()).hexdigest()
+            with LOCK:
+                COUNTS[key] = COUNTS.get(key, 0) + 1
+                k = COUNTS[key]
+                if k > 2:
+                    COUNTS[key] = 0
+            if k <= 2:
+                self.error(429, {"error": {"message": "Rate limit exceeded", "type": "rate_limit_error",
+                                           "code": "rate_limit_exceeded"}}, {"retry-after": "2"})
+                return
+        elif mst and re.search(r"Versuch: ?1\b", utext):
+            if mst.group(1) == "haengt":
+                time.sleep(3600)
+                return
+            self.reply_text("Übungsmodell: Ich bin fertig.")
+            return
         m429 = re.search(r"SCENARIO:429 (\d+)", utext)
         if m429:
             n = int(m429.group(1))
@@ -138,7 +160,7 @@ class H(BaseHTTPRequestHandler):
                    "sources": ["[docs/runbooks/vpn.md#Token zurücksetzen]"], "contains_pii": False}
             self.reply_text("```json\n" + json.dumps(obj, ensure_ascii=False) + "\n```")
             return
-        mtool = re.search(r"SCENARIO:tool (\w+) (\{.*)", utext)
+        mtool = re.search(r"SCENARIO:tool ([\w.-]+) (\{.*)", utext)
         if mtool:
             name, args = mtool.group(1), mtool.group(2).strip()
             self.sse([
