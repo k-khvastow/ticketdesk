@@ -39,3 +39,12 @@ def test_filter_by_category():
     assert len(body) == 5
     assert all(t["category"] == "NET-VPN" for t in body)
     assert len(client.get("/tickets").json()) == 40
+
+
+def test_version():
+    import ticketdesk
+
+    r = client.get("/version")
+    assert r.status_code == 200
+    assert r.json() == {"version": ticketdesk.__version__}
+    assert client.get("/health").json() == {"status": "ok"}

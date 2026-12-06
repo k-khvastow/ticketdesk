@@ -5,10 +5,10 @@ from datetime import datetime
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from . import sla, store
+from . import __version__, sla, store
 from .priority import priority
 
-app = FastAPI(title="ticketdesk", version="0.4.0")
+app = FastAPI(title="ticketdesk", version=__version__)
 TICKETS = store.load()
 
 
@@ -34,6 +34,11 @@ def public(t) -> dict:
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/version")
+def version() -> dict:
+    return {"version": __version__}
 
 
 @app.get("/tickets")
