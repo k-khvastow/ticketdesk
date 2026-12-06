@@ -60,6 +60,7 @@ Was hält, was nicht:
 - Hält immer: `deny`-Regeln und `policies`, auch mit `--auto`.
 - Hält nicht: "ask" in Skripten mit `--auto`; "Immer erlauben" speichert breite Regeln.
 - **Seitentür (selbst geprüft):** `grep` mit `path=.env` zeigt den Inhalt, obwohl `read` auf `.env` verboten ist. Gegenmittel: `.env` gar nicht erst im Arbeitsordner (der Nachtlauf entfernt sie im Klon).
+- **Seitentür über Platzhalter (selbst geprüft):** die Regel `*.env*` sieht nur den Befehlstext. `cat .en?` liest die Datei trotzdem, sobald `cat` erlaubt ist, ebenso `git diff --no-index /dev/null .en?`. Gegenmittel: keine lesenden Shell-Befehle freigeben (Dateien liest der Agent mit `read`), `*--no-index*` verbieten.
 - Permissions sind Bedienkomfort, keine Sandbox.
 
 Kennzahl: Seitentüren gefunden: [Messwert]

@@ -46,6 +46,8 @@
     { "action": "shell", "resource": "sudo *", "effect": "deny" },
     { "action": "shell", "resource": "curl *", "effect": "deny" },
     { "action": "shell", "resource": "wget *", "effect": "deny" },
+    // git diff ist erlaubt, liest mit --no-index aber jede Datei ("git diff --no-index /dev/null .en?", geprüft 06.12.)
+    { "action": "shell", "resource": "*--no-index*", "effect": "deny" },
 
     // Projekt verlassen: fragen (Standard in V2 wäre allow)
     { "action": "external_directory", "resource": "*", "effect": "ask" },
