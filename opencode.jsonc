@@ -30,7 +30,28 @@
     }
   },
 
+  // Block 7: eigene MCP-Server (stdio). Angelegt mit "opencode mcp add <name> -- .venv/bin/python mcp/<name>/server.py",
+  // dann "codemode": false ergänzt (sonst sieht das Modell nur ein Code-Werkzeug statt tickets_list usw.). Geprüft 2.3.2, 06.12.2026.
+  // Kein EMBED_URL: das Übungsmodell liefert keine echten Vektoren (Hash), damit wird die Suche schlechter (Kapitel 07).
+  "mcp": {
+    "servers": {
+      "tickets": {
+        "type": "local",
+        "command": [".venv/bin/python", "mcp/tickets/server.py"],
+        "codemode": false
+      },
+      "wissen": {
+        "type": "local",
+        "command": [".venv/bin/python", "mcp/wissen/server.py"],
+        "codemode": false
+      }
+    }
+  },
+
   "permissions": [
+    // Block 7: tickets_get liefert Personendaten (Name, Mail, IBAN) ins Modell: nachfragen. Fremde Server (Context7) ebenso.
+    { "action": "tickets_get", "resource": "*", "effect": "ask" },
+    { "action": "context7_*", "resource": "*", "effect": "ask" },
     // Shell: standardmäßig fragen, kleine Liste lesender Befehle erlaubt, harte Verbote
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },

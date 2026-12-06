@@ -1,16 +1,17 @@
-"""tickets: MCP-Server für die Hafenblick-Ticket-API (Gerüst für Block 7).
-Offizielles Python-SDK mcp 2.x. Start (stdio): .venv/bin/python mcp/tickets/server.py
-In OpenCode heißen die Tools tickets_<name>, also tickets_list.
+"""tickets: MCP-Server für die Hafenblick-Ticket-API (Lösung Block 7).
+Offizielles Python-SDK mcp 2.x (gepinnt 2.3.0), sonst nur Standardbibliothek. Geprüft mit OpenCode 2.3.2 am 06.12.2026.
 
-AUFGABE Block 7 (OpenCode baut, du prüfst):
-  1. Tool "get": ein Ticket per id holen (GET /tickets/<id>), id-Format T-1001 prüfen.
-  2. Fehler lesbar machen: 401, 404, 429 mit Retry-After, Timeout, API nicht erreichbar.
-     Nur Texte aus ToolError erreichen das Modell, alles andere wird zu "Error executing tool".
+Tools (in OpenCode: tickets_list, tickets_get):
+  list(status)  Tickets ohne Personendaten
+  get(id)       ein Ticket MIT Personendaten (Name, Mail, IBAN), so wie die API es liefert
+Der Token kommt aus der Umgebung oder aus .env im Repo. Das Modell sieht ihn nie.
+Start (stdio): .venv/bin/python mcp/tickets/server.py
 """
 from __future__ import annotations
 
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -18,12 +19,12 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError  # nur ToolError-Texte erreichen das Modell
 
-ROOT = Path(__file__).resolve().parents[2]  # Repo-Wurzel, egal aus welchem Ordner OpenCode startet
+ROOT = Path(__file__).resolve().parents[2]  # Repo-Wurzel, unabhängig vom Arbeitsordner des Prozesses
 TIMEOUT_S = float(os.environ.get("TICKET_API_TIMEOUT", "10"))
 
 
 def setting(name: str, default: str = "") -> str:
-    """Erst Umgebung, dann .env im Repo. Der Token bleibt im Server, das Modell sieht ihn nie."""
+    """Erst Umgebung, dann .env im Repo."""
     if os.environ.get(name):
         return os.environ[name]
     env = ROOT / ".env"
@@ -39,13 +40,24 @@ TOKEN = setting("TICKET_API_TOKEN")
 
 
 def call(path: str):
-    """GET gegen die Ticket-API. TODO Block 7: Fehler einzeln behandeln (siehe AUFGABE)."""
+    """GET gegen die Ticket-API. Jeder Fehler wird ein lesbarer Satz für das Modell."""
     req = urllib.request.Request(BASE + path, headers={"Authorization": f"Bearer {TOKEN}"})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
             return json.load(r)
-    except Exception as e:
-        raise ToolError(f"Ticket-API-Fehler: {e}") from None
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            raise ToolError("Ticket-API: 401, Token fehlt oder falsch (TICKET_API_TOKEN in .env)") from None
+        if e.code == 404:
+            raise ToolError(f"Ticket-API: 404, nicht gefunden ({path})") from None
+        if e.code == 429:
+            raise ToolError(f"Ticket-API drosselt (429). Erst nach {e.headers.get('retry-after', '?')} s erneut versuchen.") from None
+        raise ToolError(f"Ticket-API: HTTP {e.code}") from None
+    except (TimeoutError, urllib.error.URLError) as e:
+        reason = getattr(e, "reason", e)
+        if isinstance(reason, TimeoutError) or "timed out" in str(reason):
+            raise ToolError(f"Ticket-API antwortet nicht innerhalb von {TIMEOUT_S:.0f} s (Timeout).") from None
+        raise ToolError(f"Ticket-API nicht erreichbar ({BASE}): {reason}. Läuft ./kurs/kurs.sh api start?") from None
 
 
 server = MCPServer(
@@ -59,7 +71,11 @@ def list_tickets(status: str = "offen") -> list[dict]:
     return call("/tickets" + (f"?status={urllib.parse.quote(status)}" if status else ""))
 
 
-# TODO Block 7: Tool "get" (ein Ticket mit Text und Kundendaten, id wie T-1001)
+@server.tool(name="get", description="Holt ein Ticket mit Text und Kundendaten (enthält Personendaten). id wie T-1001.")
+def get_ticket(id: str) -> dict:
+    if not (id.startswith("T-") and id[2:].isdigit()):
+        raise ToolError("id hat das Format T-1001")
+    return call(f"/tickets/{id}")
 
 
 if __name__ == "__main__":

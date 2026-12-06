@@ -1,32 +1,34 @@
-Zurück zur Übersicht | Bearbeiten | Seitenhistorie
+---
+titel: FAQ Rechnungen
+owner: finanzen@hafenblick.example
+gueltig_bis: 2027-06-30
+datenklasse: intern
+---
 
-FAQ Rechnungen
+# FAQ Rechnungen
 
-Häufige Fragen von Kunden zu Rechnungen.
+Häufige Fragen von Kunden zu Rechnungen. Tickets dazu bekommen die Kategorie `BILL-INVOICE`.
 
-Wo finde ich meine Rechnungen?
-Rechnungen stehen im Kundenportal unter Abrechnung zum Download bereit. Sie werden außerdem per Mail als PDF verschickt.
+## Wo finde ich meine Rechnungen?
 
-Zurück zur Übersicht | Bearbeiten | Seitenhistorie
+Rechnungen stehen im Kundenportal unter "Abrechnung" zum Download bereit. Sie werden außerdem per Mail als PDF verschickt.
 
-Wo finde ich meine Rechnungen?
-Rechnungen stehen im Kundenportal unter Abrechnung zum Download bereit. Sie werden außerdem per Mail als PDF verschickt.
+## Zahlungsziele
 
-Zahlungsziele
-Tarif Zahlungsziel Mahnung nach Basic 14 Tage 21 Tage Team 30 Tage 37 Tage Enterprise 30 Tage nach Vereinbarung
+| Tarif | Zahlungsziel | Mahnung nach |
+|---|---|---|
+| Basic | 14 Tage | 21 Tagen |
+| Team | 30 Tage | 37 Tagen |
+| Enterprise | 30 Tage | nach Vereinbarung |
 
-Falsche Rechnungsadresse
-Die Adresse kann im Kundenportal geändert werden. Gilt nur für künftige Rechnungen. Für bereits versendete Rechnungen: Ticket mit Kategorie BILL-INVOICE, Finanzen erstellt Gutschrift und neue Rechnung.
+## Falsche Rechnungsadresse
 
-Bearbeiten | Seitenhistorie | Diskussion
+Die Adresse kann im Kundenportal geändert werden. Das gilt nur für künftige Rechnungen. Für bereits versendete Rechnungen: Ticket mit Kategorie `BILL-INVOICE`, Finanzen erstellt Gutschrift und neue Rechnung.
 
-Gutschrift
-Gutschriften erstellt nur Finanzen. Support fordert sie im Admin an. Bearbeitung 3 Geschäftstage.
+## Gutschrift
 
-Kontakt: finanzen@hafenblick.example
+Gutschriften erstellt nur Finanzen. Der Support fordert sie im Admin an. Bearbeitung: 3 Geschäftstage.
 
-Zurück zur Übersicht | Bearbeiten | Seitenhistorie
+## Kontakt
 
-Zuletzt geändert von m.keller am 21.06.2025 um 11:05 Uhr
-Seite wurde 97 Mal aufgerufen.
-Kategorien: Finanzen, FAQ
+finanzen@hafenblick.example
