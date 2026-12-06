@@ -10,13 +10,16 @@
 #   --dauer ZEIT       harte Zeitgrenze für timeout (Standard 4h; 5m für den Smoke-Test)
 #   --budget TEXT      nur zur Erinnerung, die Grenze setzt du am Schlüssel (Standard "5 USD")
 #   --ordner DIR       wohin der Wegwerf-Klon kommt (Standard ~/nachtlauf)
+#   --agent NAME       Agent (Standard nacht; ab Block 6 z. B. nacht-v2)
+#   --goal "ZIEL"      nach dem ersten Durchgang /goal mit Richter: der Lauf geht weiter, bis der Richter
+#                      "done" sagt, pausiert oder die Zeitgrenze kommt (über opencode serve, siehe Kapitel 04)
 #   --uebung           Smoke-Test mit dem Übungsmodell: 0 EUR, ein Tool-Aufruf, dann Ende
 #   --tmux             startet sich selbst in einer neuen tmux-Session "nacht-NAME" (abkoppeln: Strg-b d)
 #   --ja               Startcheck ohne Rückfrage bestätigen
 #
 # Was das Skript tut: Startcheck, Klon in einen Wegwerf-Ordner (dein Repo bleibt unberührt), Branch nacht/NAME,
 # Push abgeschaltet, .env aus dem Klon entfernt, Rechner wach halten (caffeinate / systemd-inhibit),
-# opencode run --agent nacht mit timeout, Log-Dateien, am Ende session export --sanitize und eine Zusammenfassung.
+# opencode run --agent nacht (oder --agent) mit timeout, optional danach /goal, Log-Dateien, am Ende session export --sanitize und eine Zusammenfassung.
 # Am Morgen: cd <Klon> && scripts/pruefer.sh
 set -uo pipefail
 
@@ -26,10 +29,10 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ARGS=("$@")
 
 NAME=""; BRIEF=""; MODELL="${NACHT_MODELL:-}"; DAUER="4h"; BUDGET="5 USD"; ORDNER="${NACHT_ORDNER:-$HOME/nachtlauf}"
-UEBUNG=0; TMUX_START=0; JA=0
+UEBUNG=0; TMUX_START=0; JA=0; AGENT="nacht"; GOAL=""
 
 die() { echo "nachtlauf: $*" >&2; exit 2; }
-hilfe() { sed -n '2,21p' "$0"; exit "${1:-0}"; }
+hilfe() { sed -n '2,24p' "$0"; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -39,6 +42,8 @@ while [ $# -gt 0 ]; do
     --dauer) DAUER="${2:-}"; shift 2 ;;
     --budget) BUDGET="${2:-}"; shift 2 ;;
     --ordner) ORDNER="${2:-}"; shift 2 ;;
+    --agent) AGENT="${2:-}"; shift 2 ;;
+    --goal) GOAL="${2:-}"; shift 2 ;;
     --uebung) UEBUNG=1; shift ;;
     --tmux) TMUX_START=1; shift ;;
     --ja|-y) JA=1; shift ;;
@@ -89,10 +94,11 @@ Startcheck Nachtlauf
   Name / Branch   $NAME / nacht/$NAME (Start: $START_BRANCH @ $START_REF)
   Brief           $BRIEF
   Modell          $MODELL
+  Agent           $AGENT${GOAL:+ · danach /goal mit Richter: $GOAL}
   Zeitgrenze      $DAUER (timeout, danach Abbruch)
   Budget          $BUDGET  <- harte Grenze am Schlüssel gesetzt? Die setzt kein Skript für dich.
   Wegwerf-Klon    $KLON
-  Push            abgeschaltet (Push-URL im Klon ungültig, Agent nacht: git push deny)
+  Push            abgeschaltet (Push-URL im Klon ungültig, Agent $AGENT: git push deny prüfen)
   .env            im Klon entfernt
   Wachhalten      $WACH_TXT
   tmux            $TMUX_TXT
@@ -143,9 +149,23 @@ else
   MSG="Arbeite den Nacht-Brief im Anhang ab ($BRIEF_IM_KLON). Backlog: kurs/aufgaben/backlog.md. Beginne mit Teil 3 (Smoke-Test), führe PROGRESS.md nach jedem Ticket, ein Commit pro Ticket, zum Schluss ABSCHLUSSBERICHT.md. Niemand antwortet heute Nacht: stell keine Fragen."
 fi
 
-echo "== $(date '+%F %T') Start: opencode run --agent nacht -m $MODELL (Grenze $DAUER)"
+ENDE=$(( $(date +%s) + $(python3 -c 'import sys,re; m=re.fullmatch(r"(\d+)([smhd]?)", sys.argv[1]); print(int(m.group(1))*{"":1,"s":1,"m":60,"h":3600,"d":86400}[m.group(2)] if m else 14400)' "$DAUER") ))
+SERVER=(--standalone)
+if [ -n "$GOAL" ]; then
+  # /goal läuft nur im Server weiter (opencode run "/goal ..." ist nur Text). Darum: eigener Server nur für diesen Lauf.
+  export OPENCODE_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
+  SPORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
+  SV="http://127.0.0.1:$SPORT"
+  ${WACH[@]+"${WACH[@]}"} "$TO" --kill-after=60 "$DAUER" "$OPENCODE" serve --hostname 127.0.0.1 --port "$SPORT" >> "$LOGD/serve.log" 2>&1 &
+  SPID=$!
+  for _ in $(seq 1 30); do curl -s -o /dev/null -u "opencode:$OPENCODE_PASSWORD" "$SV/api/info" && break; sleep 1; done
+  SERVER=(--server "$SV")
+  echo "== Server für /goal: $SV (nur localhost, Passwort zufällig, Log $LOGD/serve.log)"
+fi
+
+echo "== $(date '+%F %T') Start: opencode run --agent $AGENT -m $MODELL (Grenze $DAUER)"
 ${WACH[@]+"${WACH[@]}"} "$TO" --kill-after=60 "$DAUER" \
-  "$OPENCODE" run --standalone --format json --agent nacht -m "$MODELL" --title "nacht/$NAME" --file "$BRIEF_IM_KLON" "$MSG" \
+  "$OPENCODE" run "${SERVER[@]}" --format json --agent "$AGENT" -m "$MODELL" --title "nacht/$NAME" --file "$BRIEF_IM_KLON" "$MSG" \
   2> "$LOGD/lauf.err" | tee "$LOGD/lauf.ndjson" | python3 -u -c '
 import json, sys, time
 for line in sys.stdin:
@@ -169,11 +189,31 @@ case "$RC" in
   *) RC_TXT="Fehler (Exit $RC), siehe $LOGD/lauf.err" ;;
 esac
 echo "== $(date '+%F %T') Lauf $RC_TXT"
+SESSION="$(grep -o '"sessionID":"ses_[A-Za-z0-9]*"' "$LOGD/lauf.ndjson" | head -1 | cut -d'"' -f4)"
+
+if [ -n "$GOAL" ] && [ "$RC" = 0 ] && [ -n "$SESSION" ]; then
+  goal() { "$OPENCODE" api --server "$SV" session.command --param "sessionID=$SESSION" \
+             -d "$(python3 -c 'import json,sys; print(json.dumps({"name":"goal","text":sys.argv[1]}))' "$1")" 2>&1; }
+  echo "== $(date '+%F %T') /goal gestartet: $GOAL"
+  goal "$GOAL" >> "$LOGD/goal.log"
+  GOAL_TXT="Zeitgrenze erreicht"
+  while [ "$(date +%s)" -lt "$ENDE" ]; do
+    sleep 30
+    st="$(goal "" | tee -a "$LOGD/goal.log")"   # Status kommt als HTTP 500 mit "message": so ist 2.3.2
+    case "$st" in
+      *"Goal achieved"*) GOAL_TXT="Richter sagt done"; break ;;
+      *"Goal paused"*) GOAL_TXT="pausiert (Richter: blocked, kein Urteil oder Stillstand), siehe $LOGD/goal.log"; break ;;
+      *"No active goal"*) GOAL_TXT="kein aktives Ziel mehr"; break ;;
+    esac
+  done
+  goal clear >/dev/null
+  echo "== $(date '+%F %T') /goal Ende: $GOAL_TXT"
+  RC_TXT="$RC_TXT; /goal: $GOAL_TXT"
+fi
 
 # ---------- Spur sichern ----------
-SESSION="$(grep -o '"sessionID":"ses_[A-Za-z0-9]*"' "$LOGD/lauf.ndjson" | head -1 | cut -d'"' -f4)"
 if [ -n "$SESSION" ]; then
-  "$TO" 120 "$OPENCODE" session export --standalone --sanitize "$SESSION" > "$LOGD/session_export.json" 2>> "$LOGD/lauf.err" \
+  "$TO" 120 "$OPENCODE" session export "${SERVER[@]}" --sanitize "$SESSION" > "$LOGD/session_export.json" 2>> "$LOGD/lauf.err" \
     && echo "== Session $SESSION exportiert (--sanitize): $LOGD/session_export.json" \
     || echo "== Export fehlgeschlagen, siehe $LOGD/lauf.err"
 fi
@@ -193,4 +233,5 @@ print("Kosten laut OpenCode: %s USD · Tokens ein/aus: %s/%s · Cache gelesen: %
   [ -f ABSCHLUSSBERICHT.md ] && echo "ABSCHLUSSBERICHT.md: vorhanden" || echo "ABSCHLUSSBERICHT.md: fehlt"
   echo "Am Morgen: cd $KLON && scripts/pruefer.sh"
 } | tee "$LOGD/zusammenfassung.txt"
+[ -n "${SPID:-}" ] && kill "$SPID" 2>/dev/null
 exit "$RC"
