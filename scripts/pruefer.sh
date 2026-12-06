@@ -4,7 +4,8 @@
 #
 #   scripts/pruefer.sh [--basis REF] [--bericht DATEI]
 #
-#   --basis REF      Stand vor dem Lauf. Standard: Tag nacht-start (setzt nachtlauf.sh), sonst stand-nach-block-4, sonst main
+#   --basis REF      Stand vor dem Lauf. Standard: Tag nacht-start (setzt nachtlauf.sh), sonst stand-nach-block-4
+#                    (lokal, Remote oder Commit "Stand nach Block 4" in der Geschichte), sonst main
 #   --bericht DATEI  Bericht zusätzlich als Markdown-Datei speichern
 #
 # Prüft: 1 Tests jetzt · 2 Diff-Statistik · 3 bestehende Tests verändert? · 4 verbotene Dateien angefasst?
@@ -19,12 +20,16 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --basis) BASIS="${2:-}"; shift 2 ;;
     --bericht) BERICHT="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "pruefer: unbekannte Option $1" >&2; exit 2 ;;
   esac
 done
 if [ -z "$BASIS" ]; then
-  for r in nacht-start stand-nach-block-4 origin/stand-nach-block-4 main origin/main; do
+  # Reihenfolge: Tag aus nachtlauf.sh, Branch lokal, Branch auf einem Remote, Commit "Stand nach Block 4" in der
+  # eigenen Geschichte (geht auch in einem frischen Klon mit nur einem Branch), zuletzt main.
+  REMOTE_B4="$(git for-each-ref --format='%(refname:short)' 'refs/remotes/*/stand-nach-block-4' | head -1)"
+  LOG_B4="$(git log --format=%h -1 --grep='^Stand nach Block 4' HEAD 2>/dev/null)"
+  for r in nacht-start stand-nach-block-4 $REMOTE_B4 $LOG_B4 main origin/main; do
     git rev-parse -q --verify "$r^{commit}" >/dev/null && { BASIS="$r"; break; }
   done
 fi
