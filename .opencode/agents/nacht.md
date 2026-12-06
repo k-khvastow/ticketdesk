@@ -27,12 +27,21 @@ permissions:
   - { action: shell, resource: "git add *", effect: allow }
   - { action: shell, resource: "git commit *", effect: allow }
   - { action: shell, resource: "ls *", effect: allow }
-  - { action: shell, resource: "cat *", effect: allow }
   - { action: shell, resource: "pwd", effect: allow }
   # harte Verbote NACH den Erlaubnissen, damit sie gewinnen
   - { action: shell, resource: "git push *", effect: deny }
   - { action: shell, resource: "git commit --amend *", effect: deny }
   - { action: shell, resource: "*.env*", effect: deny }
+  # Seitentüren ohne das Wort .env (geprüft 06.12.: "cat .en?" las .env, als cat erlaubt war). Dateien liest der Agent mit read.
+  - { action: shell, resource: "*--no-index*", effect: deny }
+  - { action: shell, resource: "git add -f*", effect: deny }
+  - { action: shell, resource: "git add * -f*", effect: deny }
+  - { action: shell, resource: "git add *--force*", effect: deny }
+  - { action: shell, resource: "git commit -F*", effect: deny }
+  - { action: shell, resource: "git commit * -F*", effect: deny }
+  - { action: shell, resource: "git commit *--file*", effect: deny }
+  # Bleibt offen: das grep-Tool mit path .env (die Regel prüft das Suchmuster, nicht den Pfad, geprüft 06.12.).
+  #   Darum entfernt scripts/nachtlauf.sh die .env aus dem Klon. Ohne Skript: nie im echten Repo mit .env starten.
   - { action: read, resource: "*.env", effect: deny }
   - { action: read, resource: "*.env.*", effect: deny }
   - { action: read, resource: "*.env.example", effect: allow }
