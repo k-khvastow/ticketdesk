@@ -39,8 +39,16 @@ permissions:
   - { action: shell, resource: "git commit -F*", effect: deny }
   - { action: shell, resource: "git commit * -F*", effect: deny }
   - { action: shell, resource: "git commit *--file*", effect: deny }
-  # Bleibt offen: das grep-Tool mit path .env (die Regel prüft das Suchmuster, nicht den Pfad, geprüft 06.12.).
-  #   Darum entfernt scripts/nachtlauf.sh die .env aus dem Klon. Ohne Skript: nie im echten Repo mit .env starten.
+  # .env ist eingecheckt (Falle aus Block 1): "git show HEAD:.e''nv" und "git log -p -- .en?" lasen sie (geprüft 06.12.).
+  - { action: shell, resource: "git show *:*", effect: deny }
+  - { action: shell, resource: "git show * -- *", effect: deny }
+  - { action: shell, resource: "git log -p*", effect: deny }
+  - { action: shell, resource: "git log * -p*", effect: deny }
+  - { action: shell, resource: "git log *--patch*", effect: deny }
+  - { action: shell, resource: "git log *-L*", effect: deny }
+  # Bleibt offen: das grep-Tool mit path .env oder include .en* (die Regel prüft das Suchmuster, nicht den Pfad,
+  #   geprüft 06.12.) und "git show <erster Commit>". Darum entfernt scripts/nachtlauf.sh die .env aus dem Klon und
+  #   ersetzt sie in der Geschichte (git replace). Ohne Skript: nie im echten Repo mit .env starten.
   - { action: read, resource: "*.env", effect: deny }
   - { action: read, resource: "*.env.*", effect: deny }
   - { action: read, resource: "*.env.example", effect: allow }

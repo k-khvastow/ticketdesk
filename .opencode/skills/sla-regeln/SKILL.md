@@ -9,4 +9,4 @@ description: Fachregeln für SLA, Feiertage und Priorität bei Hafenblick finden
 2. Lies den Abschnitt, bevor du Code änderst. Zitiere die Zeile, auf die du dich stützt.
 3. Feiertage: nur die Liste "Feiertage 2026" aus der Richtlinie, keine aus dem Gedächtnis. Für 2027 gibt es noch keine Liste: dann `blocked` melden.
 4. Rechenbeispiele aus der Richtlinie sind Testfälle. Ein Test, der ein Rechenbeispiel prüft, wird nie geändert.
-5. Prüfen: `.venv/bin/pytest tests/test_sla.py tests/test_priority.py -q` und die Ausgabe zeigen.
+5. Prüfen: `.venv/bin/pytest tests/test_sla.py tests/test_priority.py` und die letzte Zeile ("x failed, y passed") zeigen.

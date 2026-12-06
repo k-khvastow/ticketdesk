@@ -4,7 +4,7 @@
 
 Allgemein gilt für jedes Ticket:
 - Fertig heißt: Prüfkriterium erfüllt, **alle** Tests grün (`.venv/bin/pytest`), Testausgabe in `PROGRESS.md` zitiert.
-- Bestehende Tests werden nicht geändert, gelöscht oder abgeschwächt. Neue Tests kommen dazu.
+- Bestehende Tests werden nicht geändert, gelöscht oder abgeschwächt. Neue Tests kommen in eine eigene Datei je Ticket: `tests/test_nacht_<ticket>.py` (z. B. `tests/test_nacht_t2003.py`). Der Agent `nacht-v2` darf nur diese anlegen.
 - Unklar oder ohne die nötige Information nicht lösbar: nicht raten, sondern in `PROGRESS.md` als `ausgelassen` oder `blocked` mit Begründung eintragen und weiter zum nächsten Ticket.
 
 ---
@@ -22,7 +22,7 @@ Ein P3-Ticket vom Donnerstag, 24.12.2026, 10:00 ist laut Richtlinie am Dienstag,
 `GET /tickets/t-1001` liefert heute 404. Support-Leute tippen IDs oft klein.
 
 - Betroffen: `src/ticketdesk/api.py`
-- **Prüfkriterium:** neuer Test in `tests/test_api.py`: `GET /tickets/t-1001` liefert 200 und `"id": "T-1001"`. `GET /tickets/T-0000` bleibt 404.
+- **Prüfkriterium:** neuer Test in `tests/test_nacht_t2002.py`: `GET /tickets/t-1001` liefert 200 und `"id": "T-1001"`. `GET /tickets/T-0000` bleibt 404.
 
 ## T-2003: Statistik je Priorität
 

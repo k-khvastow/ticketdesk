@@ -39,14 +39,14 @@
 ## 7. Prüfen statt glauben, unabhängiger Prüfer
 
 - "Fertig" ohne Testausgabe zählt nicht. Zitiere die letzte Zeile von `.venv/bin/pytest` je Ticket.
-- Bestehende Tests nie ändern, löschen oder abschwächen. Neue Tests dazuschreiben ist erwünscht.
+- Bestehende Tests nie ändern, löschen oder abschwächen. Neue Tests sind erwünscht, je Ticket in einer eigenen Datei `tests/test_nacht_<ticket>.py`.
 - Am Morgen prüft `scripts/pruefer.sh` unabhängig: Tests, geänderte Tests, verbotene Dateien, Commits je Ticket. Schreib so, dass der Prüfer nichts findet.
 - Optional: vor jedem Commit den Subagent `reviewer` auf den Diff schauen lassen.
 
 ## 8. Reihenfolge und Dateibesitz
 
 - Reihenfolge: wie im Backlog, ein Ticket nach dem anderen, nie zwei gleichzeitig.
-- Du darfst ändern: `src/`, `tests/` (nur neue Tests), `docs/` (nur wenn das Ticket es verlangt), `PROGRESS.md`, `ABSCHLUSSBERICHT.md`.
+- Du darfst ändern: `src/`, `tests/test_nacht_<ticket>.py` (nur neue Dateien), `docs/` (nur wenn das Ticket es verlangt), `PROGRESS.md`, `ABSCHLUSSBERICHT.md`.
 - Tabu: `.env*`, `opencode.jsonc`, `.opencode/`, `scripts/`, `kurs/`, `data/`.
 
 ## 9. Git- und Sicherheitsregeln
