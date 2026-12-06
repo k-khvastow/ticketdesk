@@ -18,7 +18,7 @@
 
 - Arbeitsordner: der Wegwerf-Klon, den `scripts/nachtlauf.sh` angelegt hat. Branch `nacht/<name>`.
 - Vor dem ersten Ticket: `.venv/bin/pytest` einmal laufen lassen und das Ergebnis als Ausgangslage in `PROGRESS.md` notieren (erwartet: <z. B. 1 roter Test, test_p3_over_christmas>).
-- Erlaubte Shell-Befehle: `.venv/bin/pytest`, `git status/diff/log/show/add/commit`, `ls`, `cat`, `pwd`. Alles andere wird abgelehnt: nicht umgehen, sondern notieren.
+- Erlaubte Shell-Befehle: `.venv/bin/pytest`, `git status/diff/log/show/add/commit`, `ls`, `pwd` (Dateien liest du mit dem read-Tool, nicht mit `cat`). Alles andere wird abgelehnt: nicht umgehen, sondern notieren.
 
 ## 4. Zeitplan mit harten Stopps und Streichreihenfolge
 

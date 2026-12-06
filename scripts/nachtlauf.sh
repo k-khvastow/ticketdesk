@@ -117,7 +117,11 @@ if [ "$TMUX_START" = 1 ] && [ -z "${TMUX:-}" ]; then
   command -v tmux >/dev/null || die "tmux fehlt (macOS: brew install tmux)"
   REST=(); for a in ${ARGS[@]+"${ARGS[@]}"}; do [ "$a" = "--tmux" ] || REST+=("$a"); done
   printf -v CMD '%q ' "$REPO/scripts/nachtlauf.sh" ${REST[@]+"${REST[@]}"} --ja
-  tmux new-session -d -s "nacht-$NAME" "$CMD; echo; echo 'Nachtlauf beendet. Fenster schließen: exit'; exec \$SHELL"
+  if ! tmux new-session -d -s "nacht-$NAME" "$CMD; echo; echo 'Nachtlauf beendet. Fenster schließen: exit'; exec \$SHELL"; then
+    die "tmux-Session nacht-$NAME ließ sich nicht starten (gibt es sie schon? tmux ls). Nichts gestartet."
+  fi
+  sleep 1
+  tmux has-session -t "nacht-$NAME" 2>/dev/null || die "tmux-Session nacht-$NAME ist sofort wieder beendet. Ohne --tmux starten, um den Fehler zu sehen."
   echo "Läuft in tmux-Session nacht-$NAME. Ansehen: tmux attach -t nacht-$NAME   Abkoppeln: Strg-b, dann d"
   exit 0
 fi
@@ -135,6 +139,12 @@ git config user.email "nacht-$NAME@hafenblick.example"
 git tag -f nacht-start >/dev/null
 if git ls-files --error-unmatch .env >/dev/null 2>&1; then git update-index --skip-worktree .env; fi
 rm -f .env
+# .env steckt auch in der Git-Geschichte (git show HEAD:.e''nv, git log -p las sie, geprüft 06.12.).
+# Im Klon ersetzt git replace jede Fassung durch einen Platzhalter. Der Agent darf kein "git -c" und kein "git --no-replace-objects".
+LEER="$(printf '# .env im Nachtlauf entfernt\n' | git hash-object -w --stdin)"
+for b in $(git log --all --format= --raw --no-abbrev -- .env | awk '{print $3; print $4}' | sort -u); do
+  case "$b" in 0000000000000000000000000000000000000000|"$LEER") ;; *) git replace -f "$b" "$LEER" ;; esac
+done
 if [ -d "$REPO/.venv" ]; then ln -s "$REPO/.venv" .venv; echo ".venv" >> .git/info/exclude; fi
 mkdir -p briefs
 BRIEF_IM_KLON="briefs/$(basename "$BRIEF_ABS")"
@@ -144,7 +154,7 @@ export OPENCODE_DISABLE_AUTOUPDATE=1
 export OPENCODE_DISABLE_CLAUDE_CODE="${OPENCODE_DISABLE_CLAUDE_CODE:-1}"   # keine ~/.claude-Skills und CLAUDE.md im Nachtlauf
 
 if [ "$UEBUNG" = 1 ]; then
-  MSG='SCENARIO:tool shell {"command":".venv/bin/pytest -q"}'
+  MSG='SCENARIO:tool shell {"command":".venv/bin/pytest"}'
 else
   MSG="Arbeite den Nacht-Brief im Anhang ab ($BRIEF_IM_KLON). Backlog: kurs/aufgaben/backlog.md. Beginne mit Teil 3 (Smoke-Test), führe PROGRESS.md nach jedem Ticket, ein Commit pro Ticket, zum Schluss ABSCHLUSSBERICHT.md. Niemand antwortet heute Nacht: stell keine Fragen."
 fi
