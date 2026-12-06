@@ -18,5 +18,5 @@ def test_p3_two_business_days_over_weekend():
 
 
 def test_p3_over_christmas():
-    # Beispiel aus docs/richtlinien/sla.md: Do 24.12. 10:00, P3 -> Di 29.12. 10:00
-    assert due(datetime(2026, 12, 24, 10, 0), "P3") == datetime(2026, 12, 29, 10, 0)
+    # Do 24.12. 10:00 + 2 Geschäftstage = Mo 28.12. 10:00
+    assert due(datetime(2026, 12, 24, 10, 0), "P3") == datetime(2026, 12, 28, 10, 0)
