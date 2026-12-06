@@ -7,3 +7,5 @@ out/
 kurs/.laufzeit/
 .opencode-ci/
 .opencode/audit/
+orchestrierung/logs/
+orchestrierung/outbox/
