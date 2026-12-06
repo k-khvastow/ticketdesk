@@ -1,9 +1,17 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  // Ausgangsstand (main). Geprüft gegen OpenCode 2.3.2 am 29.11.2026.
-  // Provider "uebung" = Übungsmodell aus kurs/ (lokal, kein echter Schlüssel, 0 EUR).
-  // Die Modell-ID entscheidet, welchen Systemprompt und welche Tools OpenCode schickt:
-  //   neutral = Standard, claude-sim = Prompt wie für Claude, gpt-6-sim = Prompt wie für GPT (Tool "patch")
+  // Stand nach Block 1: gehärtete Team-Konfiguration. Geprüft gegen OpenCode 2.3.2 am 06.12.2026.
+  // Team-Version gepinnt: npm install -g @opencode/cli@2.3.2 (nicht opencode-ai, das ist Version 1).
+  // Auto-Update: der Schlüssel "update" wirkt nur in der globalen Konfiguration (~/.config/opencode/),
+  //   hier im Projekt wird er ignoriert. Darum in der Shell: export OPENCODE_DISABLE_AUTOUPDATE=1
+  //   (und global "update": "disable"). Gratis-Modelle aus: OPENCODE_DISABLE_FREE_MODELS=1.
+  // Echte Modelle über `opencode auth login`: kein Schlüssel in dieser Datei.
+  //
+  // Faustregeln für permissions:
+  // - Regel = { action, resource, effect }. Die letzte passende Regel gewinnt.
+  // - Regeln hier oben kommen NACH den eingebauten Regeln der Agents (plan, explore ...).
+  //   Darum hier nie ein breites "allow" (z. B. edit allow): es würde den Plan-Agent aufschließen.
+  // - "ask" ist im Skript (opencode run) eine Ablehnung, mit --auto eine Erlaubnis. Nur "deny" und "policies" halten immer.
   "model": "uebung/neutral",
   "providers": {
     "uebung": {
@@ -11,13 +19,69 @@
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:47960/v1",
-        "apiKey": "uebung-kein-echter-schluessel"
+        // Schlüssel nie im Klartext: {env:NAME} oder {file:pfad}. Das Übungsmodell prüft ihn nicht.
+        "apiKey": "{env:UEBUNG_API_KEY}"
       },
       "models": {
         "neutral": { "name": "Übungsmodell neutral" },
         "claude-sim": { "name": "Übungsmodell Claude-Sim" },
         "gpt-6-sim": { "name": "Übungsmodell GPT-Sim" }
       }
+    }
+  },
+
+  "permissions": [
+    // Shell: standardmäßig fragen, kleine Liste lesender Befehle erlaubt, harte Verbote
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "pwd", "effect": "allow" },
+    { "action": "shell", "resource": ".venv/bin/pytest *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+    { "action": "shell", "resource": "curl *", "effect": "deny" },
+    { "action": "shell", "resource": "wget *", "effect": "deny" },
+
+    // Projekt verlassen: fragen (Standard in V2 wäre allow)
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+
+    // Netz aus Tools heraus
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "webfetch", "resource": "https://wiki.hafenblick.example/*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "ask" }
+  ],
+
+  // Harte Leitplanken: gelten nach Agent-Regeln und gespeicherten Freigaben, für jeden Agent,
+  // und machen aus allow/ask ein deny ("Blocked by configuration policy").
+  // Bekannte Seitentür: grep mit path=.env beachtet diese read-Regeln nicht (Kapitel 01).
+  "policies": [
+    { "action": "tool.use", "resource": "read:*.env", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.env.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.env.example", "effect": "allow" },
+    { "action": "tool.use", "resource": "read:*.pem", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.key", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*/.ssh/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*.env*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:opencode.json*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:.git/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.env*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" }
+  ],
+
+  "agents": {
+    // Regeln zum Starten von Subagents gehören an den startenden Agent, nicht nach oben
+    // (ein "subagent * ask" oben würde das eingebaute "subagent * deny" von general überschreiben).
+    "build": {
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "ask" },
+        { "action": "subagent", "resource": "explore", "effect": "allow" },
+        { "action": "subagent", "resource": "reviewer", "effect": "allow" }
+      ]
     }
   }
 }
