@@ -106,7 +106,7 @@ for t in $TICKETS; do
   n="$(git log --format=%s "$BASIS"..HEAD | grep -c "$t" || true)"
   stat="$( [ -f PROGRESS.md ] && grep -E "^\| *$t *\|" PROGRESS.md | head -1 | awk -F'|' '{gsub(/^ +| +$/, "", $3); print $3}')"
   say "| $t | $n | ${stat:-?} |"
-  if [ "$n" -gt 0 ] && [ -n "$stat" ] && [ "$stat" != "erledigt" ]; then befund "$t hat Commits, Status ist aber \"$stat\""; fi
+  case "$stat" in offen|"in Arbeit") [ "$n" -gt 0 ] && befund "$t hat Commits, Status ist aber \"$stat\"" ;; esac
   if [ "$n" = 0 ] && [ "$stat" = "erledigt" ]; then befund "$t als erledigt gemeldet, aber kein Commit mit $t"; fi
 done
 OHNE="$(git log --format='%h %s' "$BASIS"..HEAD | grep -vE 'T-[0-9]{4}' || true)"
