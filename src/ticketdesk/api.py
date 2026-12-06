@@ -37,8 +37,12 @@ def health() -> dict:
 
 
 @app.get("/tickets")
-def list_tickets(status: str | None = None) -> list[dict]:
-    return [public(t) for t in TICKETS.values() if status is None or t.status == status]
+def list_tickets(status: str | None = None, category: str | None = None) -> list[dict]:
+    return [
+        public(t)
+        for t in TICKETS.values()
+        if (status is None or t.status == status) and (category is None or t.category == category)
+    ]
 
 
 @app.get("/tickets/{ticket_id}")

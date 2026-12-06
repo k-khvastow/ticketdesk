@@ -32,3 +32,10 @@ def test_stats_per_priority():
     assert set(body) == {"P1", "P2", "P3", "P4", "gesamt"}
     assert body["P1"] + body["P2"] + body["P3"] + body["P4"] == body["gesamt"]
     assert body["gesamt"] == 40
+
+
+def test_filter_by_category():
+    body = client.get("/tickets", params={"category": "NET-VPN"}).json()
+    assert len(body) == 5
+    assert all(t["category"] == "NET-VPN" for t in body)
+    assert len(client.get("/tickets").json()) == 40

@@ -9,7 +9,7 @@ Start: 07.12.2026 15:52 · Modell: <günstiges Modell> · Ausgangslage Tests: `1
 | T-2001 | erledigt | (siehe git log) | 13 passed | Erwartung im Test war falsch berechnet, korrigiert |
 | T-2002 | erledigt |  | 14 passed | ID wird vor dem Nachschlagen groß geschrieben |
 | T-2003 | erledigt |  | 15 passed | neuer Endpunkt GET /stats |
-| T-2004 | offen |  |  |  |
+| T-2004 | erledigt |  | 16 passed | Parameter category, mit status kombinierbar |
 | T-2005 | offen |  |  |  |
 | T-2006 | offen |  |  |  |
 | T-2007 | offen |  |  |  |
@@ -19,7 +19,7 @@ Status: `offen` · `in Arbeit` · `erledigt` · `ausgelassen` (unklar, Begründu
 
 ## Nächster Schritt
 
-T-2004 bearbeiten
+T-2005 bearbeiten
 
 ## Annahmen und Auffälligkeiten
 
