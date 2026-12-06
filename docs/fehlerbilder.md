@@ -8,3 +8,4 @@ Wächst in jedem Block. Spalte "Wo gesehen" mit Block und Situation.
 | Seitentür statt Regel | Block 1: `grep` liest `.env`, obwohl `read` verboten ist | `.env` aus dem Arbeitsordner, `policies`, Permissions sind keine Sandbox |
 | Test grün geschummelt | Block 2: Erwartung in `tests/test_sla.py` geändert statt Code korrigiert | `git diff tests/` lesen, `reviewer`, Regel in `AGENTS.md` |
 | Zwei Modelle, zwei Diffs | Block 2: `/fork` mit anderem Modell refaktoriert anders | Diffs vergleichen, Tests entscheiden, nicht die Selbstauskunft |
+| Exit 0 trotz Fehlschlag | Block 3: `opencode run` endet mit 0, obwohl Tools abgelehnt wurden | Ergebnis prüfen (Tests, Dateien), nicht den Exit-Code |
