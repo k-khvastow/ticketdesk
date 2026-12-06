@@ -43,7 +43,7 @@ def list_tickets(status: str | None = None) -> list[dict]:
 
 @app.get("/tickets/{ticket_id}")
 def get_ticket(ticket_id: str) -> dict:
-    t = TICKETS.get(ticket_id)
+    t = TICKETS.get(ticket_id.upper())
     if t is None:
         raise HTTPException(status_code=404, detail="ticket not found")
     return public(t)

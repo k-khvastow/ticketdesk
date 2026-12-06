@@ -18,3 +18,10 @@ def test_ticket_has_no_personal_data():
 
 def test_unknown_ticket_404():
     assert client.get("/tickets/T-0000").status_code == 404
+
+
+def test_ticket_id_case_insensitive():
+    r = client.get("/tickets/t-1001")
+    assert r.status_code == 200
+    assert r.json()["id"] == "T-1001"
+    assert client.get("/tickets/T-0000").status_code == 404

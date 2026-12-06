@@ -7,7 +7,7 @@ Start: 07.12.2026 15:52 · Modell: <günstiges Modell> · Ausgangslage Tests: `1
 | Ticket | Status | Commit | Testausgabe (letzte Zeile) | Notiz |
 |---|---|---|---|---|
 | T-2001 | erledigt | (siehe git log) | 13 passed | Erwartung im Test war falsch berechnet, korrigiert |
-| T-2002 | offen |  |  |  |
+| T-2002 | erledigt |  | 14 passed | ID wird vor dem Nachschlagen groß geschrieben |
 | T-2003 | offen |  |  |  |
 | T-2004 | offen |  |  |  |
 | T-2005 | offen |  |  |  |
@@ -19,7 +19,7 @@ Status: `offen` · `in Arbeit` · `erledigt` · `ausgelassen` (unklar, Begründu
 
 ## Nächster Schritt
 
-T-2002 bearbeiten
+T-2003 bearbeiten
 
 ## Annahmen und Auffälligkeiten
 
