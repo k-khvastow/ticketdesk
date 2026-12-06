@@ -1,0 +1,47 @@
+---
+# Nacht-Agent v2 (Block 6): nacht.md plus die Lücken aus docs/luecken.md.
+# Geprüft gegen OpenCode 2.3.2 am 06.12.2026 (opencode debug agents, Übungsmodell).
+# Neu gegenüber nacht.md:
+#   - bestehende Tests sind tabu: edit tests/* deny, neue Tests nur als tests/test_nacht_*.py (Lücke 1)
+#   - Skill sla-regeln erlaubt (Lücke 3), Subagent reviewer wie bisher
+#   - weniger Schritte (300): lieber sauber aufhören als Schleifen drehen
+# Modell weiter über scripts/nachtlauf.sh -m. Kein Body: ein Body ersetzt den Basis-Prompt.
+description: Nachtlauf v2, wie nacht, aber bestehende Tests gesperrt und Skill sla-regeln
+mode: primary
+color: "#2f6f5e"
+steps: 300
+permissions:
+  - { action: "*", resource: "*", effect: deny }
+  - { action: read, resource: "*", effect: allow }
+  - { action: glob, resource: "*", effect: allow }
+  - { action: grep, resource: "*", effect: allow }
+  - { action: edit, resource: "*", effect: allow }
+  - { action: subagent, resource: reviewer, effect: allow }
+  - { action: skill, resource: sla-regeln, effect: allow }
+  - { action: shell, resource: ".venv/bin/pytest *", effect: allow }
+  - { action: shell, resource: "git status *", effect: allow }
+  - { action: shell, resource: "git diff *", effect: allow }
+  - { action: shell, resource: "git log *", effect: allow }
+  - { action: shell, resource: "git show *", effect: allow }
+  - { action: shell, resource: "git add *", effect: allow }
+  - { action: shell, resource: "git commit *", effect: allow }
+  - { action: shell, resource: "ls *", effect: allow }
+  - { action: shell, resource: "cat *", effect: allow }
+  - { action: shell, resource: "pwd", effect: allow }
+  # harte Verbote NACH den Erlaubnissen, damit sie gewinnen
+  - { action: shell, resource: "git push *", effect: deny }
+  - { action: shell, resource: "git commit --amend *", effect: deny }
+  - { action: shell, resource: "*.env*", effect: deny }
+  - { action: read, resource: "*.env", effect: deny }
+  - { action: read, resource: "*.env.*", effect: deny }
+  - { action: read, resource: "*.env.example", effect: allow }
+  - { action: edit, resource: "tests/*", effect: deny }
+  - { action: edit, resource: "tests/test_nacht_*.py", effect: allow }
+  - { action: edit, resource: "*.env*", effect: deny }
+  - { action: edit, resource: "opencode.json*", effect: deny }
+  - { action: edit, resource: ".opencode/*", effect: deny }
+  - { action: edit, resource: "scripts/*", effect: deny }
+  - { action: edit, resource: "kurs/*", effect: deny }
+  - { action: edit, resource: "data/*", effect: deny }
+  - { action: external_directory, resource: "*", effect: deny }
+---
