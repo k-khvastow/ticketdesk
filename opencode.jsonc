@@ -72,7 +72,10 @@
     { "action": "tool.use", "resource": "edit:opencode.json*", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:.git/*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*.env*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" }
+    // Push auf origin und jeder Force-Push: nie, auch nicht mit --auto. Andere Ziele regeln die permissions oben
+    // (dort git push * deny). So kann Block 8 ein Freigabe-Gate "git push freigabe *" mit ask bauen; eine Policy könnte niemand senken.
+    { "action": "tool.use", "resource": "shell:git push origin *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push --force*", "effect": "deny" }
   ],
 
   "agents": {
