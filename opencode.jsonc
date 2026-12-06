@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  // Ausgangsstand (main). Geprüft gegen OpenCode 2.3.2 am 29.11.2026.
+  // Ausgangsstand (main). Geprüft gegen OpenCode 2.3.2 am 29.11.2026, gegen 2.4.5 am 06.12.2026 (Probelauf Block 2).
   // Provider "uebung" = Übungsmodell aus kurs/ (lokal, kein echter Schlüssel, 0 EUR).
   // Die Modell-ID entscheidet, welchen Systemprompt und welche Tools OpenCode schickt:
   //   neutral = Standard, claude-sim = Prompt wie für Claude, gpt-6-sim = Prompt wie für GPT (Tool "patch")
