@@ -38,3 +38,6 @@ Fiktiver Dokumentenkorpus für RAG-Übungen. Alle Namen, Domains und Tools sind 
 - faq/ticket_vorlagen.md: Antwortvorlagen (Sie-Form)
 - faq/allgemein.md: Support-Alltag
 - faq/ticket_api.md: Ticket-API für Integrationen
+
+## technik
+- architektur.md: Architektur ticketdesk auf einer Seite

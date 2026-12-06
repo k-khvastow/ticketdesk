@@ -60,8 +60,9 @@ cmd_check() {
   if command -v node >/dev/null; then
     nv="$(node --version)"; [ "${nv#v}" \> "19" ] && [ "${nv:1:2}" -ge 20 ] 2>/dev/null && ok "Node $nv" || bad "Node $nv (20 oder neuer nötig)"
   else bad "Node.js (20 oder neuer)"; fi
-  command -v jq >/dev/null && ok "jq $(jq --version 2>/dev/null | tr -d 'jq-')" || bad "jq (macOS: brew install jq, Linux: Paketmanager), nötig ab Block 6"
-  if command -v timeout >/dev/null || command -v gtimeout >/dev/null; then ok "timeout"; else bad "timeout (macOS: brew install coreutils), nötig in Block 7"; fi
+  command -v jq >/dev/null && ok "jq $(jq --version 2>/dev/null | tr -d 'jq-')" || bad "jq (macOS: brew install jq, Linux: Paketmanager), nötig ab Block 3 (opencode run --format json)"
+  if command -v timeout >/dev/null || command -v gtimeout >/dev/null; then ok "timeout"; else bad "timeout (macOS: brew install coreutils), nötig für den Nachtlauf"; fi
+  command -v tmux >/dev/null && ok "tmux $(tmux -V 2>/dev/null | awk '{print $2}')" || printf '  [Hinweis] tmux fehlt (macOS: brew install tmux, Linux: Paketmanager), gebraucht ab Block 4\n'
   if PY="$(find_python)"; then ok "Python $("$PY" --version | awk '{print $2}')"; else bad "Python 3.10 oder neuer"; fi
   if command -v "$OPENCODE" >/dev/null; then
     v="$("$OPENCODE" --version 2>/dev/null | tr -d 'v' | awk '{print $NF}')"
@@ -74,7 +75,8 @@ cmd_check() {
   [ "${OPENCODE_DISABLE_AUTOUPDATE:-}" = "1" ] && ok "Autoupdate aus" || printf '  [Hinweis] OPENCODE_DISABLE_AUTOUPDATE=1 nicht gesetzt (siehe Setup-Mail)\n'
   if [ -x "$REPO/.venv/bin/pytest" ]; then
     r="$(cd "$REPO" && .venv/bin/pytest -rN --tb=no -p no:cacheprovider 2>&1 | tail -1 || true)"
-    ok "pytest läuft: $r (ein roter Test ist Absicht, Block 4)"
+    case "$r" in *failed*) hint=" (bis zum Nachtlauf ist test_p3_over_christmas absichtlich rot: Ticket T-2001)" ;; *) hint="" ;; esac
+    ok "pytest läuft: $r$hint"
   else bad "Python-Umgebung fehlt: ./kurs/kurs.sh setup"; fi
   [ "$FAIL" = 0 ] && echo "C0 grün. Bis Montag!" || { echo "C0 noch nicht grün. Kein Problem: Install-Sprechstunde Mo 08:45."; exit 1; }
 }

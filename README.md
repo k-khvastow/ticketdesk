@@ -12,7 +12,9 @@ Internes Support-Werkzeug der **Hafenblick Software GmbH** (Hamburg). Die Firma,
 | `data/tickets.csv` | 40 synthetische Tickets mit erfundenen Personendaten |
 | `data/ci/` | Log eines fehlgeschlagenen CI-Laufs |
 | `tools/ticket_api.py` | Attrappe der Ticket-API (mit Drosselung) |
-| `kurs/` | Kurswerkzeuge: Übungsmodell, `kurs.sh` |
+| `kurs/` | Kurswerkzeuge: Übungsmodell, `kurs.sh`, Aufgaben (`kurs/aufgaben/`), Vorlagen (`kurs/vorlagen/`) |
+| `scripts/` | `nachtlauf.sh` (unbeaufsichtigter Lauf in einem Wegwerf-Klon), `pruefer.sh` (prüft das Ergebnis am Morgen) |
+| `.opencode/agents/` | Agents `nacht` (Nachtlauf) und `reviewer` (nur lesen) |
 | `opencode.jsonc` | OpenCode-Konfiguration des Projekts |
 
 ## Loslegen

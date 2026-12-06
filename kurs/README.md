@@ -7,7 +7,8 @@
 | `show.py` | zeigt, was das Modell bekommen hat (`kurs.sh show`) |
 | `zusammenfassung.py` | fasst einen `opencode run --format json`-Lauf zusammen (`kurs.sh tool`) |
 | `kette_pruefen.py` | prüft die Hash-Kette im Audit-Log (Block 8) |
-| `aufgaben/` | Aufgabentexte für die Übungen |
+| `aufgaben/` | Aufgabentexte für die Übungen, `backlog.md` = Tickets T-2001 bis T-2008 für den Nachtlauf |
+| `vorlagen/` | `nacht_brief.md` (Brief in 10 Teilen), `PROGRESS.md`, `HANDOFF.md` zum Kopieren |
 
 ## Übungsmodell steuern
 
