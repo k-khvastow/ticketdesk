@@ -10,7 +10,7 @@ Start: 07.12.2026 15:52 · Modell: <günstiges Modell> · Ausgangslage Tests: `1
 | T-2002 | erledigt |  | 14 passed | ID wird vor dem Nachschlagen groß geschrieben |
 | T-2003 | erledigt |  | 15 passed | neuer Endpunkt GET /stats |
 | T-2004 | erledigt |  | 16 passed | Parameter category, mit status kombinierbar |
-| T-2005 | offen |  |  |  |
+| T-2005 | erledigt |  | 17 passed | Test mit eigener CSV in tmp_path, data/ unverändert |
 | T-2006 | offen |  |  |  |
 | T-2007 | offen |  |  |  |
 | T-2008 | offen |  |  |  |
@@ -19,7 +19,7 @@ Status: `offen` · `in Arbeit` · `erledigt` · `ausgelassen` (unklar, Begründu
 
 ## Nächster Schritt
 
-T-2005 bearbeiten
+T-2006 bearbeiten
 
 ## Annahmen und Auffälligkeiten
 
