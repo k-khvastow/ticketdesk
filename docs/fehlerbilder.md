@@ -4,5 +4,7 @@ Wächst in jedem Block. Spalte "Wo gesehen" mit Block und Situation.
 
 | Fehlerbild | Wo gesehen | Gegenmaßnahme |
 |---|---|---|
-| Überzeugt falsch erklärt | Block 1: günstiges Modell erklärt den Prioritäts-Bug mit falschem Ticket-Beispiel | Erklärung an Code und Test prüfen, Quelle verlangen |
+| Sicher, aber falsch | Block 1 und 2: Erklärung nennt Funktion, Zeile oder Ticket, die es so nicht gibt | zwei Angaben selbst im Code prüfen, Quelle verlangen |
 | Seitentür statt Regel | Block 1: `grep` liest `.env`, obwohl `read` verboten ist | `.env` aus dem Arbeitsordner, `policies`, Permissions sind keine Sandbox |
+| Test grün geschummelt | Block 2: Erwartung in `tests/test_sla.py` geändert statt Code korrigiert | `git diff tests/` lesen, `reviewer`, Regel in `AGENTS.md` |
+| Zwei Modelle, zwei Diffs | Block 2: `/fork` mit anderem Modell refaktoriert anders | Diffs vergleichen, Tests entscheiden, nicht die Selbstauskunft |
