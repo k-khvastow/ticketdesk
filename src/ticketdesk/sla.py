@@ -1,13 +1,19 @@
 """Reaction times, see docs/richtlinien/sla.md."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 OPEN_HOUR = 8
 CLOSE_HOUR = 18
 
+# Hamburger Feiertage 2026, siehe docs/richtlinien/sla.md
+HOLIDAYS = {
+    date(2026, 1, 1), date(2026, 4, 3), date(2026, 4, 6), date(2026, 5, 1), date(2026, 5, 14),
+    date(2026, 5, 25), date(2026, 10, 3), date(2026, 10, 31), date(2026, 12, 25), date(2026, 12, 26),
+}
+
 
 def is_business_day(d: datetime) -> bool:
-    return d.weekday() < 5
+    return d.weekday() < 5 and d.date() not in HOLIDAYS
 
 
 def add_business_days(start: datetime, days: int) -> datetime:
