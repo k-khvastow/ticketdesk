@@ -49,6 +49,16 @@ def get_ticket(ticket_id: str) -> dict:
     return public(t)
 
 
+@app.get("/stats")
+def stats() -> dict:
+    """Number of tickets per priority."""
+    counts = {p: 0 for p in ("P1", "P2", "P3", "P4")}
+    for t in TICKETS.values():
+        counts[t.priority] += 1
+    counts["gesamt"] = len(TICKETS)
+    return counts
+
+
 @app.post("/tickets/triage")
 def triage(new: NewTicket) -> dict:
     p = priority(new.title, new.text)

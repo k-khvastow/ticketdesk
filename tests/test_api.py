@@ -25,3 +25,10 @@ def test_ticket_id_case_insensitive():
     assert r.status_code == 200
     assert r.json()["id"] == "T-1001"
     assert client.get("/tickets/T-0000").status_code == 404
+
+
+def test_stats_per_priority():
+    body = client.get("/stats").json()
+    assert set(body) == {"P1", "P2", "P3", "P4", "gesamt"}
+    assert body["P1"] + body["P2"] + body["P3"] + body["P4"] == body["gesamt"]
+    assert body["gesamt"] == 40
