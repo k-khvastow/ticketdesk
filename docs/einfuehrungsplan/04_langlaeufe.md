@@ -8,6 +8,8 @@
 - Steuern: `/goal pause`, `/goal resume`, `/goal clear`.
 - Grenzen: höchstens 50 Runden, Abbruch nach 3 Runden ohne Fortschritt. Jede Runde kostet einen Aufruf extra. Der Richter ist dasselbe Modell im selben Kontext.
 - Gutes Ziel: prüfbar und mit Beleg, z. B. "`.venv/bin/pytest tests/test_sla.py` grün, zeige die Ausgabe".
+- Wichtig (geprüft 06.12.): `opencode run "/goal ..."` startet **kein** Ziel, das ist nur Text. `/goal` geht in der TUI (`opencode --prompt "/goal ..."`, dann aber mit Agent Build) oder über einen Server: `opencode serve`, erste Nachricht mit `opencode run --server ... --agent nacht`, dann `opencode api --server ... session.command` mit `{"name":"goal","text":"<Ziel>"}`. So bleibt der Agent `nacht` mit seinen Rechten auch für den Richter.
+- Das macht `scripts/nachtlauf.sh --goal "<Ziel>"` für dich (Server nur auf 127.0.0.1, Zufallspasswort, endet mit dem Lauf). Status kommt in 2.3.2 als HTTP 500 mit dem Text in `message`, das ist kein Absturz.
 - Kennzahl: Runden bis `done`: [Messwert] [T]
 
 ## Wächter: Grenzen von außen
@@ -48,5 +50,7 @@ Ein Prompt an mehrere Agents, jeder in einem eigenen Git-Worktree; danach Ergebn
 | `--budget` | `5 USD` | Erinnerung an die Grenze am Schlüssel |
 | `--uebung` | aus | 5-Minuten-Kurzlauf mit dem Übungsmodell, 0 EUR |
 | `--tmux` | aus | Lauf in eigener tmux-Sitzung |
+| `--agent` | `nacht` | ab Block 6 `nacht-v2` |
+| `--goal "<Ziel>"` | aus | nach dem ersten Durchgang `/goal` mit Richter, bis `done`, Pause oder Zeitgrenze |
 
 Vor dem echten Lauf: Brief-Paar-Review (Checkliste C4) und Smoke-Test `scripts/nachtlauf.sh --name <name> --uebung`.
