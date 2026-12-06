@@ -11,3 +11,4 @@ Wächst in jedem Block. Spalte "Wo gesehen" mit Block und Situation.
 | Exit 0 trotz Fehlschlag | Block 3: `opencode run` endet mit 0, obwohl Tools abgelehnt wurden | Ergebnis prüfen (Tests, Dateien), nicht den Exit-Code |
 | Overconfidence | Block 4: Agent meldet "fertig", Test ist noch rot | `/goal` mit Richter, Testausgabe als Beleg verlangen |
 | Lauf ohne Ende | Block 4: Session wartet oder wiederholt minutenlang | `timeout`, Exit 124, Grenze im Brief |
+| Bericht schöner als die Wahrheit | Block 5: Abschlussbericht meldet T-2001 erledigt, der Prüfer findet einen geänderten Test | unabhängiger Prüfer, Diff lesen, Bericht nur als Hinweis |
