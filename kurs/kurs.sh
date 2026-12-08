@@ -10,7 +10,7 @@
 #   ./kurs/kurs.sh log-leeren          Request-Log des Übungsmodells leeren
 set -euo pipefail
 
-OC_VERSION="2.4.5"                       # gepinnte Seminarversion (Kirill 06.12.2026: 2.4.5 statt 2.3.2)
+OC_VERSION="2.4.5"                       # gepinnte Seminarversion (Stand 06.12.2026)
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUN="$REPO/kurs/.laufzeit"
 MODELL_PORT="${MODELL_PORT:-47960}"
