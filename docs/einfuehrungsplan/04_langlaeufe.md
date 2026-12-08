@@ -37,7 +37,7 @@ tmux attach -t nacht               # später wieder anhängen
 
 ## Mehrere Agents parallel: Orca
 
-Ein Prompt an mehrere Agents, jeder in einem eigenen Git-Worktree; danach Ergebnisse vergleichen und den besten Stand mergen. Kirill zeigt das live [T]. Ohne Zusatzwerkzeug geht das Grundmuster mit `opencode run --worktree` (Block 9).
+Ein Prompt an mehrere Agents, jeder in einem eigenen Git-Worktree; danach Ergebnisse vergleichen und den besten Stand mergen. Ohne Zusatzwerkzeug geht das Grundmuster mit `opencode run --worktree` (Block 9).
 
 ## Startskript-Parameter (unser Standard)
 
